@@ -136,6 +136,26 @@ async function subscribe(url, button, label = "購読しました") {
   }
 }
 
+/** Copy the feed's URL; it needs neither the app nor the pairing. */
+function copyButton(url) {
+  const b = document.createElement("button");
+  b.className = "btn";
+  b.innerHTML = `<svg class="i"><use href="#i-copy" /></svg>コピー`;
+  b.title = "フィードの URL をコピー";
+  b.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("フィードの URL をコピーしました");
+      const label = b.innerHTML;
+      b.innerHTML = `<svg class="i"><use href="#i-check" /></svg>コピー済み`;
+      setTimeout(() => (b.innerHTML = label), 2000);
+    } catch {
+      toast("コピーできませんでした", "error");
+    }
+  };
+  return b;
+}
+
 /** A subscribe button whose label follows whether the app is up. */
 function subscribeButton(url, primary) {
   const b = document.createElement("button");
@@ -175,7 +195,9 @@ async function showFeeds() {
     const url = Object.assign(document.createElement("span"), { className: "url ellipsis", textContent: f.url });
     url.title = f.url;
     text.append(title, url);
-    li.append(kind, text, subscribeButton(f.url, true));
+    const actions = Object.assign(document.createElement("div"), { className: "actions" });
+    actions.append(copyButton(f.url), subscribeButton(f.url, true));
+    li.append(kind, text, actions);
     list.append(li);
   }
   $("feed-count").textContent = feeds.length > 1 ? `${feeds.length} 件` : "";
